@@ -20,4 +20,5 @@ ENV PHP_CLI_SERVER_WORKERS=4
 CMD php artisan storage:link --force \
     && php artisan migrate --force \
     && php artisan db:seed --force \
+    && (php artisan schedule:work > /dev/null 2>&1 &) \
     && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
