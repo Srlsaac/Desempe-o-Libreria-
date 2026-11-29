@@ -1,0 +1,16 @@
+info:
+  name: Resumen
+  type: http
+  seq: 14
+
+http:
+  method: GET
+  url: "{{baseUrl}}/summary"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
