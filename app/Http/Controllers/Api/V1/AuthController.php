@@ -15,6 +15,14 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    /**
+     * Iniciar sesión
+     *
+     * Valida las credenciales y devuelve un token Bearer de Sanctum.
+     * El token vence a las 24 horas y se envía en el header Authorization.
+     *
+     * @unauthenticated
+     */
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::where('email', Str::lower($request->email))->first();
@@ -37,6 +45,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Cerrar sesión
+     *
+     * Revoca el token con el que se hizo la petición.
+     */
     public function logout(Request $request): JsonResponse
     {
         $token = $request->user()->currentAccessToken();
@@ -48,6 +61,11 @@ class AuthController extends Controller
         return response()->json(['message' => 'Sesión cerrada correctamente.']);
     }
 
+    /**
+     * Usuario autenticado
+     *
+     * Devuelve los datos del usuario dueño del token.
+     */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
