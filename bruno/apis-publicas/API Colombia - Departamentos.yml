@@ -1,0 +1,15 @@
+info:
+  name: API Colombia - Departamentos
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: https://api-colombia.com/api/v1/Department
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

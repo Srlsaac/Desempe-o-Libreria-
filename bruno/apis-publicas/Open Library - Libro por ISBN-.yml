@@ -1,0 +1,25 @@
+info:
+  name: "Open Library - Libro por ISBN\t"
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: https://openlibrary.org/api/books?bibkeys=ISBN:9780140328721&format=json&jscmd=data
+  params:
+    - name: bibkeys
+      value: ISBN:9780140328721
+      type: query
+    - name: format
+      value: json
+      type: query
+    - name: jscmd
+      value: data
+      type: query
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

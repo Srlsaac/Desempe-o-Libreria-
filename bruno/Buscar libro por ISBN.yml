@@ -1,0 +1,16 @@
+info:
+  name: Buscar libro por ISBN
+  type: http
+  seq: 23
+
+http:
+  method: GET
+  url: "{{baseUrl}}/isbn/9780140328721"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
