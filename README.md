@@ -229,3 +229,138 @@ Limitaciones del plan gratuito de Render: la base de datos caduca a los 30 días
 | Inicio | Catálogo con portadas |
 |---|---|
 | ![Inicio](docs/capturas/08-app-landing.png) | ![Catálogo](docs/capturas/09-app-catalogo-portadas.png) |
+
+---
+
+## API REST (v1)
+
+LibreApp expone una API REST versionada que consume la app móvil. Está construida con Laravel y Laravel Sanctum, y funciona en producción.
+
+| Recurso | URL |
+| --- | --- |
+| URL base (producción) | `https://libre.boats/api/v1` |
+| URL base (local) | `http://127.0.0.1:8000/api/v1` |
+| Documentación interactiva (Scramble) | `https://libre.boats/docs/api` |
+| Especificación OpenAPI | `https://libre.boats/docs/api.json` |
+
+### Autenticación
+
+La API usa tokens Bearer de Sanctum. Los tokens vencen a las 24 horas y los vencidos se eliminan cada día con `sanctum:prune-expired`.
+
+1. Iniciar sesión: `POST /api/v1/login` con `email`, `password` y `device_name`. Responde con el token.
+2. Enviar el token en cada petición: `Authorization: Bearer <token>` y `Accept: application/json`.
+3. Cerrar sesión: `POST /api/v1/logout` revoca el token.
+
+```bash
+curl -X POST https://libre.boats/api/v1/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email":"usuario@ejemplo.com","password":"********","device_name":"mi-celular"}'
+```
+
+Las credenciales de prueba no se publican en este repositorio.
+
+### Roles y permisos
+
+| Rol | Puede |
+| --- | --- |
+| `reader` (lector) | Ver libros activos y categorías, consultar por ISBN, solicitar préstamos, ver y cancelar sus propios préstamos pendientes, ver su resumen |
+| `admin` | Todo lo anterior sobre todos los usuarios, más crear, editar y eliminar libros y categorías, y aprobar, rechazar y marcar devoluciones de préstamos |
+
+Los permisos se aplican con Policies (`BookPolicy`, `CategoryPolicy`, `LoanPolicy`).
+
+### Endpoints
+
+Todas las rutas, excepto `login`, requieren token.
+
+| Método y ruta | Quién | Descripción |
+| --- | --- | --- |
+| `POST /login` | Público | Devuelve el token |
+| `POST /logout` | Autenticado | Revoca el token actual |
+| `GET /me` | Autenticado | Datos del usuario del token |
+| `GET /books` | Autenticado | Lista paginada de libros |
+| `GET /books/{id}` | Autenticado | Detalle de un libro |
+| `POST /books` | Admin | Crea un libro |
+| `PUT /books/{id}` | Admin | Actualiza un libro |
+| `DELETE /books/{id}` | Admin | Elimina un libro sin préstamos |
+| `GET /categories`, `GET /categories/{id}` | Autenticado | Lista y detalle de categorías |
+| `POST /categories`, `PUT /categories/{id}`, `DELETE /categories/{id}` | Admin | Crea, actualiza y elimina categorías |
+| `GET /loans` | Autenticado | Admin: todos los préstamos. Lector: los suyos |
+| `GET /loans/{id}` | Dueño o admin | Detalle de un préstamo |
+| `POST /loans` | Autenticado | Solicita un préstamo (`book_id`) |
+| `PATCH /loans/{id}/approve` | Admin | Aprueba y descuenta una copia |
+| `PATCH /loans/{id}/reject` | Admin | Rechaza una solicitud pendiente |
+| `PATCH /loans/{id}/return` | Admin | Marca la devolución y repone la copia |
+| `DELETE /loans/{id}` | Dueño o admin | Cancela una solicitud pendiente |
+| `GET /summary` | Autenticado | Conteos de libros, copias y préstamos |
+| `GET /isbn/{isbn}` | Autenticado | Datos del libro desde Open Library |
+
+Filtros disponibles (query string):
+
+- `GET /books`: `search` (título o autor), `category_id`, `author_id`, `available=true`, `active` (solo admin), `per_page` (máximo 50).
+- `GET /categories`: `search`, `per_page`.
+- `GET /loans`: `status` (`pending`, `active`, `returned`, `rejected`), `overdue=true`, `user_id` (solo admin), `per_page`.
+
+Las listas devuelven paginación (`data`, `links`, `meta`).
+
+### Reglas de negocio de los préstamos
+
+- Un usuario puede tener como máximo 3 préstamos en curso (pendientes o activos).
+- Solo se solicitan libros activos con copias disponibles.
+- Al aprobar, el plazo es de 15 días y se descuenta una copia de forma segura (con bloqueo de fila). Al devolver, se repone.
+
+### Códigos de respuesta
+
+| Código | Cuándo |
+| --- | --- |
+| 200, 201, 204 | Éxito, creación y eliminación |
+| 401 | Falta el token o no es válido |
+| 403 | El rol no tiene permiso |
+| 404 | El recurso no existe |
+| 422 | Datos inválidos o regla de negocio incumplida |
+| 429 | Se superó el límite de peticiones |
+| 503 | El servicio externo (Open Library) no está disponible |
+
+Los errores siempre responden en JSON con el campo `message`.
+
+### Límite de peticiones
+
+- General: 60 peticiones por minuto por usuario (o por IP si no hay sesión).
+- Login: 5 intentos por minuto por correo e IP.
+
+### API pública integrada: Open Library
+
+`GET /api/v1/isbn/{isbn}` consulta [Open Library](https://openlibrary.org/developers/api) y devuelve título, autores, editoriales, fecha, páginas, temas y portada. Acepta ISBN de 10 o 13 dígitos, con o sin guiones.
+
+- Timeout de conexión de 3 s y de respuesta de 5 s.
+- 2 reintentos solo ante fallos de conexión o errores 5xx.
+- Caché: 24 horas si el libro existe y 1 hora si no se encontró. Los fallos no se guardan en caché.
+- Fallo controlado: si el servicio externo no responde, la API devuelve `503` con un mensaje claro y registra una advertencia.
+
+La API de Colombia (`api-colombia.com`) también se exploró en Bruno, como parte del análisis de APIs públicas.
+
+### Pruebas con Bruno
+
+La colección está en la carpeta [`bruno/`](bruno). Para usarla:
+
+1. Abrir la colección `bruno` en Bruno.
+2. Elegir el entorno `local` o `produccion` (definen `baseUrl`).
+3. Ejecutar `login`. Su script guarda el token en la variable `token` y las demás peticiones lo usan.
+
+La carpeta `bruno/apis-publicas` contiene la exploración de Open Library y API Colombia. El token nunca se guarda en los archivos del entorno.
+
+### Monitoreo
+
+- **Sentry:** registra las excepciones de la API. La ruta `GET /api/v1/sentry-test` (solo admin) lanza un error a propósito para comprobarlo.
+- **Better Stack:** cada petición a `/api/v1` genera un registro (método, ruta, estado, duración, id de usuario e IP, sin cuerpo ni contraseñas). Se configura con las variables `BETTER_STACK_SOURCE_TOKEN`, `BETTER_STACK_SOURCE_ENDPOINT` y `LOG_STACK=stderr,betterstack`.
+
+### Variables de entorno relacionadas
+
+| Variable | Uso |
+| --- | --- |
+| `BETTER_STACK_SOURCE_TOKEN` | Token de la fuente de logs |
+| `BETTER_STACK_SOURCE_ENDPOINT` | Host de ingesta de Better Stack |
+| `LOG_CHANNEL` | `stack` |
+| `LOG_STACK` | `stderr,betterstack` |
+| `APP_DEBUG` | `false` en producción |
+
+Los valores reales se configuran en Render y en el archivo `.env` local, que no se sube al repositorio.

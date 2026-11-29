@@ -2,7 +2,5 @@ name: produccion
 variables:
   - name: baseUrl
     value: https://libre.boats/api/v1
-    description: ""
   - name: token
-    value: ""
-    description: ""
+    value: 1|t1iFYgm7Rjg9KWW1EYMlVBUiO2T7zrse7Pfavx3I05f33eb3
