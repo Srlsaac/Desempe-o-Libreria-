@@ -1,0 +1,23 @@
+info:
+  name: Crear categoría
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/categories"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "Categoría de prueba",
+          "description": "Creada desde la API"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

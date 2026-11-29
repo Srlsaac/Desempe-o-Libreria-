@@ -1,0 +1,28 @@
+info:
+  name: Crear libro
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/books"
+  body:
+    type: json
+    data: |-
+      {
+          "category_id": 1,
+          "author_id": 1,
+          "title": "Libro de prueba API",
+          "isbn": "9780000000001",
+          "description": "Creado desde la API",
+          "year": 2024,
+          "copies_total": 3
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

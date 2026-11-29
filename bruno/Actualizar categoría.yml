@@ -1,0 +1,22 @@
+info:
+  name: Actualizar categoría
+  type: http
+  seq: 12
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/categories/1"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "Categoría de prueba editada"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

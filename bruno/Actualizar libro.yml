@@ -1,0 +1,23 @@
+info:
+  name: Actualizar libro
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/books/1"
+  body:
+    type: json
+    data: |-
+      {
+          "title": "Libro de prueba API editado",
+          "copies_total": 5
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
