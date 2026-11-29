@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\IsbnLookupController;
 use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\SummaryController;
+use App\Http\Middleware\LogApiRequests;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
@@ -28,5 +30,12 @@ Route::prefix('v1')->group(function () {
         Route::patch('loans/{loan}/approve', [LoanController::class, 'approve']);
         Route::patch('loans/{loan}/reject', [LoanController::class, 'reject']);
         Route::patch('loans/{loan}/return', [LoanController::class, 'markReturned']);
+
+        // Solo admin: lanza un error a propósito para comprobar que Sentry lo registra.
+        Route::get('sentry-test', function (Request $request) {
+            abort_unless($request->user()->isAdmin(), 403);
+
+            throw new RuntimeException('Error de prueba generado desde la API (Sentry)');
+        });
     });
 });

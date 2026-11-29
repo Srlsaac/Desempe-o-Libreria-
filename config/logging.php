@@ -1,5 +1,6 @@
 <?php
 
+use Logtail\Monolog\LogtailHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -110,6 +111,18 @@ return [
                 'stream' => 'php://stderr',
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
+        // Envía los logs a Better Stack (fuente libreapp-api).
+        'betterstack' => [
+            'driver' => 'monolog',
+            'level' => env('BETTER_STACK_LOG_LEVEL', 'info'),
+            'handler' => LogtailHandler::class,
+            'handler_with' => [
+                'sourceToken' => env('BETTER_STACK_SOURCE_TOKEN'),
+                'endpoint' => env('BETTER_STACK_SOURCE_ENDPOINT'),
+            ],
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
