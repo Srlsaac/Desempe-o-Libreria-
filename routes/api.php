@@ -11,6 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
+    // Ruta pública de presentación: confirma que la API está activa.
+    Route::get('/', function () {
+        return response()->json([
+            'name' => 'LibreApp API',
+            'version' => 'v1',
+            'status' => 'ok',
+            'documentation' => url('/docs/api'),
+            'login' => url('/api/v1/login'),
+        ]);
+    });
+
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
