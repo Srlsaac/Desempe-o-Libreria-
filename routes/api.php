@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\BookController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\IsbnLookupController;
@@ -30,6 +31,7 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
 
         Route::get('summary', SummaryController::class);
         Route::get('isbn/{isbn}', IsbnLookupController::class);
+        Route::get('authors', [AuthorController::class, 'index']);
 
         Route::apiResource('books', BookController::class);
         Route::apiResource('categories', CategoryController::class);

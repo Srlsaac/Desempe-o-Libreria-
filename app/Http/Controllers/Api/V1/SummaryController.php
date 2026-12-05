@@ -31,6 +31,28 @@ class SummaryController extends Controller
 
         $activeBooks = Book::where('active', true);
 
+        // Últimos 6 meses (incluye el actual): préstamos solicitados y devueltos por mes.
+        $desde = now()->startOfMonth()->subMonths(5);
+
+        $solicitados = (clone $loans)
+            ->where('created_at', '>=', $desde)
+            ->pluck('created_at');
+
+        $devueltos = (clone $loans)
+            ->where('status', 'returned')
+            ->where('return_date', '>=', $desde->toDateString())
+            ->pluck('return_date');
+
+        $porMes = collect(range(0, 5))->map(function ($i) use ($desde, $solicitados, $devueltos) {
+            $clave = $desde->copy()->addMonths($i)->format('Y-m');
+
+            return [
+                'month' => $clave,
+                'requested' => $solicitados->filter(fn ($f) => $f->format('Y-m') === $clave)->count(),
+                'returned' => $devueltos->filter(fn ($f) => $f->format('Y-m') === $clave)->count(),
+            ];
+        })->values();
+
         return response()->json([
             'data' => [
                 'scope' => $user->isAdmin() ? 'global' : 'personal',
@@ -48,6 +70,7 @@ class SummaryController extends Controller
                     'rejected' => (int) $byStatus->get('rejected', 0),
                     'overdue' => $overdue,
                 ],
+                'loans_by_month' => $porMes,
             ],
         ]);
     }

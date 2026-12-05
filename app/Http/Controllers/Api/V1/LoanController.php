@@ -24,6 +24,8 @@ class LoanController extends Controller
             'status' => ['nullable', 'in:pending,active,returned,rejected'],
             'overdue' => ['nullable', 'boolean'],
             'user_id' => ['nullable', 'integer'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
         $user = $request->user();
@@ -34,6 +36,8 @@ class LoanController extends Controller
             ->when($user->isAdmin() && $request->filled('user_id'), fn ($q) => $q->where('user_id', $request->integer('user_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->boolean('overdue'), fn ($q) => $q->where('status', 'active')->whereDate('due_date', '<', today()))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->query('from')))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->query('to')))
             ->latest()
             ->paginate($perPage)
             ->withQueryString();

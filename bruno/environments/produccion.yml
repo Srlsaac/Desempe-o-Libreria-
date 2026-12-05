@@ -3,4 +3,4 @@ variables:
   - name: baseUrl
     value: https://libre.boats/api/v1
   - name: token
-    value: 1|t1iFYgm7Rjg9KWW1EYMlVBUiO2T7zrse7Pfavx3I05f33eb3
+    value: 5|5KC4hlUQCIGrLvGv2LsM3jK6gaUXtChPUdl8v2Zqd71c4a9d
