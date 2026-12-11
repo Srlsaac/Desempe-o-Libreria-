@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BookController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\IsbnLookupController;
 use App\Http\Controllers\Api\V1\LoanController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SummaryController;
 use App\Http\Controllers\Api\V2\BookController as BookControllerV2;
 use App\Http\Middleware\LogApiRequests;
@@ -26,6 +27,11 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
 
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
+    // Descarga de reportes: la firma de la URL (temporal) es la autorización.
+    Route::get('reports/download', [ReportController::class, 'download'])
+        ->middleware('signed')
+        ->name('reports.download');
+
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
@@ -33,6 +39,7 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
         Route::get('summary', SummaryController::class);
         Route::get('isbn/{isbn}', IsbnLookupController::class);
         Route::get('authors', [AuthorController::class, 'index']);
+        Route::get('reports/loans/link', [ReportController::class, 'link']);
 
         Route::apiResource('books', BookController::class);
         Route::apiResource('categories', CategoryController::class);

@@ -1,0 +1,23 @@
+info:
+  name: Reporte de préstamos (enlace)
+  type: http
+  seq: 30
+
+http:
+  method: GET
+  url: "{{baseUrl}}/reports/loans/link?format=xlsx&status=active"
+  params:
+    - name: format
+      value: xlsx
+      type: query
+    - name: status
+      value: active
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
