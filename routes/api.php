@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\IsbnLookupController;
 use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\SummaryController;
+use App\Http\Controllers\Api\V2\BookController as BookControllerV2;
 use App\Http\Middleware\LogApiRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +19,7 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
             'name' => 'LibreApp API',
             'version' => 'v1',
             'status' => 'ok',
-            'documentation' => url('/docs/api'),
+            'documentation' => url('/docs/v1'),
             'login' => url('/api/v1/login'),
         ]);
     });
@@ -50,5 +51,13 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
 
             throw new RuntimeException('Error de prueba generado desde la API (Sentry)');
         });
+    });
+});
+
+// Versión 2: cambia el contrato de libros. Usa el mismo token y el mismo login de la v1.
+Route::prefix('v2')->middleware(LogApiRequests::class)->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::get('books', [BookControllerV2::class, 'index']);
+        Route::get('books/{book}', [BookControllerV2::class, 'show']);
     });
 });
