@@ -3,4 +3,4 @@ variables:
   - name: baseUrl
     value: http://127.0.0.1:8000/api/v1
   - name: token
-    value: 11|ogaez9TA7aKAI9fb9zymJsAxT1rU7eJgV4QHn8eD8c6b13e1
+    value: 12|cfq7JiKHCdM2bJvlt4eKKqxUoSIHJQRokidxe9Fkcf768b07

@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/reports/loans/link?format=xlsx&status=active"
+  url: "{{baseUrl}}/reports/loans/link?format=pdf&status=active"
   params:
     - name: format
-      value: xlsx
+      value: pdf
       type: query
     - name: status
       value: active
